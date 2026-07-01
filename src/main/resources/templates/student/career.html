@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Roadmap - SkillTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #0f172a; }
+        .sidebar { background: #fff; min-height: 100vh; border-right: 1px solid #e2e8f0; width: 250px; min-width: 250px; }
+        .nav-link { color: #64748b !important; border-radius: 8px; transition: all 0.2s; }
+        .nav-link.active, .nav-link:hover { background: #eef2ff !important; color: #6366f1 !important; }
+
+        /* Role selector cards */
+        .role-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            background: #fff;
+            padding: 14px 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            min-width: 160px;
+        }
+        .role-card:hover { border-color: #c7d2fe; box-shadow: 0 4px 16px rgba(99,102,241,0.1); transform: translateY(-1px); }
+        .role-card.selected { border-color: var(--role-color); background: color-mix(in srgb, var(--role-color) 8%, #fff); }
+
+        /* Readiness ring */
+        .readiness-ring {
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .readiness-inner {
+            width: 100px; height: 100px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            box-shadow: 0 0 0 1px #e2e8f0;
+        }
+
+        /* Skill status pills */
+        .skill-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            transition: box-shadow 0.15s;
+        }
+        .skill-row:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+        .skill-row.strong   { border-left: 3px solid #10b981; }
+        .skill-row.improving { border-left: 3px solid #f59e0b; }
+        .skill-row.missing  { border-left: 3px solid #e2e8f0; }
+
+        .status-dot {
+            width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+        }
+        .dot-strong   { background: #10b981; }
+        .dot-improving { background: #f59e0b; }
+        .dot-missing  { background: #cbd5e1; }
+
+        /* Score bar */
+        .score-bar-track { height: 4px; background: #e2e8f0; border-radius: 2px; flex: 1; }
+        .score-bar-fill  { height: 4px; border-radius: 2px; }
+
+        /* Drive chip */
+        .drive-chip {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            background: #fff;
+            font-size: 0.82rem;
+            transition: box-shadow 0.15s;
+        }
+        .drive-chip:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.07); }
+
+        /* Stats pill */
+        .stat-pill { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 20px; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="d-flex" style="min-height:100vh;">
+
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column p-3">
+        <div class="d-flex align-items-center gap-2 mb-4 px-2">
+            <div style="width:36px;height:36px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-lightning-charge-fill text-white"></i>
+            </div>
+            <span class="fw-bold fs-5">SkillTrack</span>
+        </div>
+        <nav class="nav flex-column gap-1 flex-grow-1">
+            <a th:href="@{/student/dashboard}"       class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a th:href="@{/student/skills}"          class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-stars"></i> My Skills</a>
+            <a th:href="@{/student/career}"          class="nav-link active d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-map"></i> Career Roadmap</a>
+            <a th:href="@{/student/leaderboard}"     class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-trophy"></i> Leaderboard</a>
+            <a th:href="@{/student/notifications}"   class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-bell"></i> Notifications</a>
+            <a th:href="@{/student/recommendations}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-lightbulb"></i> Recommendations</a>
+            <a th:href="@{/student/resources}"       class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-collection-play"></i> Resources</a>
+            <a th:href="@{/student/challenges}"      class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-code-slash"></i> Challenges</a>
+            <a th:href="@{/student/drives}"          class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-building"></i> Drives</a>
+            <a th:href="@{/student/profile}"         class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-person-circle"></i> Profile</a>
+        </nav>
+        <div class="mt-auto pt-3 border-top" style="border-color:#e2e8f0!important;">
+            <div class="d-flex align-items-center gap-2 px-2 mb-2">
+                <div style="width:32px;height:32px;background:#eef2ff;border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-person-fill" style="color:#6366f1;"></i></div>
+                <div class="overflow-hidden">
+                    <div class="small fw-semibold text-truncate" th:text="${user.name}">Student</div>
+                    <div class="small" style="color:#64748b;">STUDENT</div>
+                </div>
+            </div>
+            <a th:href="@{/auth/logout}" class="nav-link d-flex align-items-center gap-2 px-3 py-2 text-danger"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex-grow-1 p-4" style="overflow-y:auto;">
+
+        <!-- Header -->
+        <div class="mb-4">
+            <h4 class="fw-bold mb-1">Career Roadmap</h4>
+            <p class="small mb-0" style="color:#64748b;">
+                Pick your target role — see your skill gaps, readiness score, and what to learn next.
+            </p>
+        </div>
+
+        <!-- ── ROLE SELECTOR ──────────────────────────────────────────────── -->
+        <div class="d-flex gap-3 mb-4" style="overflow-x:auto;padding-bottom:4px;">
+            <th:block th:each="path : ${allPaths}">
+                <form action="/student/career/select" method="post" style="display:inline;">
+                    <input type="hidden" name="roleName" th:value="${path.name()}">
+                    <button type="submit" class="role-card"
+                            th:style="'--role-color:' + ${path.hexColor()}"
+                            th:classappend="${path.name() == selectedRole} ? ' selected' : ''">
+                        <div style="font-size:1.4rem;line-height:1;margin-bottom:6px;" th:text="${path.icon()}">🌐</div>
+                        <div class="fw-bold" style="font-size:0.82rem;" th:text="${path.name()}">Role</div>
+                        <div style="font-size:0.7rem;color:#94a3b8;margin-top:2px;" th:text="${path.tagline()}">Tagline</div>
+                    </button>
+                </form>
+            </th:block>
+        </div>
+
+        <!-- ── NO STUDENT PROFILE ─────────────────────────────────────────── -->
+        <div th:if="${roadmap == null}" class="card p-5 text-center">
+            <div style="font-size:2.5rem;">🗺️</div>
+            <h5 class="fw-bold mt-3 mb-2">Set up your profile first</h5>
+            <p class="small mb-0" style="color:#64748b;">Complete your student profile to get a personalised career roadmap.</p>
+        </div>
+
+        <!-- ── ROADMAP CONTENT ────────────────────────────────────────────── -->
+        <div th:if="${roadmap != null}">
+
+            <!-- Role banner -->
+            <div class="d-flex align-items-center gap-3 mb-4 p-3"
+                 style="background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;"
+                 th:style="'background:#fff;border:1.5px solid ' + ${roadmap.path().hexColor()} + '33;border-radius:14px;'">
+                <div style="font-size:2rem;" th:text="${roadmap.path().icon()}">🌐</div>
+                <div>
+                    <div class="fw-bold fs-5" th:text="${roadmap.path().name()}">Role</div>
+                    <div class="small" style="color:#64748b;" th:text="${roadmap.path().tagline()}">Tagline</div>
+                </div>
+                <div class="ms-auto small px-3 py-1 rounded-pill fw-semibold"
+                     th:style="'background:' + ${roadmap.path().hexColor()} + '18;color:' + ${roadmap.path().hexColor()}"
+                     th:text="${roadmap.readiness() + '% Ready'}">0% Ready</div>
+            </div>
+
+            <!-- Stats + Skills grid -->
+            <div class="row g-4 mb-4">
+
+                <!-- Left: Readiness ring + stats -->
+                <div class="col-12 col-md-4">
+                    <div class="card p-4 h-100">
+                        <div class="fw-bold mb-3" style="font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;color:#374151;">
+                            <i class="bi bi-bullseye me-1" style="color:#6366f1;"></i> Job Readiness
+                        </div>
+                        <div class="d-flex justify-content-center mb-4">
+                            <div class="readiness-ring"
+                                 th:style="'background:conic-gradient(' + ${roadmap.path().hexColor()} + ' ' + ${roadmap.readiness()} + '%, #e2e8f0 ' + ${roadmap.readiness()} + '% 100%)'">
+                                <div class="readiness-inner">
+                                    <div class="fw-black" style="font-size:1.5rem;line-height:1;"
+                                         th:text="${roadmap.readiness() + '%'}">0%</div>
+                                    <div style="font-size:0.62rem;color:#94a3b8;margin-top:2px;">Job Ready</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="stat-pill">
+                                <div class="fw-bold fs-5" style="color:#10b981;" th:text="${roadmap.strongCount()}">0</div>
+                                <div class="small" style="color:#64748b;">Skills Mastered</div>
+                            </div>
+                            <div class="stat-pill">
+                                <div class="fw-bold fs-5" style="color:#f59e0b;" th:text="${roadmap.improvingCount()}">0</div>
+                                <div class="small" style="color:#64748b;">In Progress</div>
+                            </div>
+                            <div class="stat-pill">
+                                <div class="fw-bold fs-5" style="color:#ef4444;" th:text="${roadmap.missingCount()}">0</div>
+                                <div class="small" style="color:#64748b;">Skills to Learn</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Skill status list -->
+                <div class="col-12 col-md-8">
+                    <div class="card p-4 h-100">
+                        <div class="fw-bold mb-3" style="font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;color:#374151;">
+                            <i class="bi bi-list-check me-1" style="color:#6366f1;"></i>
+                            Required Skills
+                            <span class="ms-1 fw-normal" style="color:#94a3b8;" th:text="'(' + ${#lists.size(roadmap.statuses())} + ' total)'"></span>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <div th:each="sk : ${roadmap.statuses()}"
+                                 class="skill-row"
+                                 th:classappend="${sk.status() == 'STRONG'} ? ' strong' : (${sk.status() == 'IMPROVING'} ? ' improving' : ' missing')">
+
+                                <!-- Status dot -->
+                                <div class="status-dot"
+                                     th:classappend="${sk.status() == 'STRONG'} ? ' dot-strong' : (${sk.status() == 'IMPROVING'} ? ' dot-improving' : ' dot-missing')"></div>
+
+                                <!-- Skill name -->
+                                <div class="fw-semibold flex-grow-1" style="font-size:0.88rem;" th:text="${sk.name()}">Skill</div>
+
+                                <!-- Score bar (only if tracked) -->
+                                <th:block th:if="${sk.status() != 'MISSING'}">
+                                    <div class="score-bar-track" style="max-width:80px;">
+                                        <div class="score-bar-fill"
+                                             th:style="'width:' + ${sk.score()} + '%;background:' + (${sk.status() == 'STRONG'} ? '#10b981' : '#f59e0b')"></div>
+                                    </div>
+                                    <span style="font-size:0.75rem;font-weight:600;color:#64748b;min-width:32px;text-align:right;"
+                                          th:text="${sk.score() + '%'}">0%</span>
+                                </th:block>
+
+                                <!-- Action -->
+                                <th:block th:if="${sk.status() == 'STRONG'}">
+                                    <span style="font-size:0.7rem;background:#ecfdf5;color:#10b981;padding:3px 8px;border-radius:6px;font-weight:600;">✓ Done</span>
+                                </th:block>
+                                <th:block th:if="${sk.status() == 'IMPROVING'}">
+                                    <a th:href="@{/student/resources}" style="font-size:0.7rem;background:#fffbeb;color:#d97706;padding:3px 8px;border-radius:6px;font-weight:600;text-decoration:none;">Practice</a>
+                                </th:block>
+                                <th:block th:if="${sk.status() == 'MISSING'}">
+                                    <th:block th:if="${sk.skillId() != null}">
+                                        <form th:action="@{/student/skills/add}" method="post" style="display:inline;">
+                                            <input type="hidden" name="skillId" th:value="${sk.skillId()}">
+                                            <input type="hidden" name="level" value="BEGINNER">
+                                            <button type="submit"
+                                                    style="font-size:0.7rem;background:#eef2ff;color:#6366f1;padding:3px 8px;border-radius:6px;font-weight:600;border:none;cursor:pointer;">
+                                                + Add
+                                            </button>
+                                        </form>
+                                    </th:block>
+                                    <th:block th:unless="${sk.skillId() != null}">
+                                        <span style="font-size:0.7rem;color:#94a3b8;padding:3px 8px;">—</span>
+                                    </th:block>
+                                </th:block>
+                            </div>
+                        </div>
+
+                        <!-- Legend -->
+                        <div class="d-flex gap-3 mt-3 pt-3" style="border-top:1px solid #e2e8f0;">
+                            <div class="d-flex align-items-center gap-1" style="font-size:0.72rem;color:#64748b;">
+                                <div class="status-dot dot-strong"></div> Mastered (≥65%)
+                            </div>
+                            <div class="d-flex align-items-center gap-1" style="font-size:0.72rem;color:#64748b;">
+                                <div class="status-dot dot-improving"></div> In Progress (&lt;65%)
+                            </div>
+                            <div class="d-flex align-items-center gap-1" style="font-size:0.72rem;color:#64748b;">
+                                <div class="status-dot dot-missing"></div> Not started
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── COMPANIES HIRING ──────────────────────────────────────── -->
+            <div th:if="${!#lists.isEmpty(roadmap.relatedDrives())}">
+                <h6 class="fw-bold mb-3" style="color:#374151;font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;">
+                    <i class="bi bi-building me-1" style="color:#6366f1;"></i> Companies Hiring for This Role
+                </h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-lg-3" th:each="drive : ${roadmap.relatedDrives()}">
+                        <div class="drive-chip">
+                            <div class="fw-bold mb-1" style="font-size:0.88rem;" th:text="${drive.companyName}">Company</div>
+                            <div class="small mb-2" style="color:#64748b;" th:text="${drive.jobRole != null ? drive.jobRole : 'Placement Drive'}">Role</div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span class="small fw-semibold"
+                                      th:style="${drive.status.name() == 'OPEN'} ? 'color:#10b981' : (${drive.status.name() == 'UPCOMING'} ? 'color:#f59e0b' : 'color:#94a3b8')"
+                                      th:text="${drive.status}">OPEN</span>
+                                <a th:href="@{/student/drives}" style="font-size:0.72rem;color:#6366f1;text-decoration:none;">View →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── NEXT STEPS ─────────────────────────────────────────────── -->
+            <div class="card p-4">
+                <h6 class="fw-bold mb-3" style="font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;color:#374151;">
+                    <i class="bi bi-lightning me-1" style="color:#6366f1;"></i> Your Next Steps
+                </h6>
+                <div class="d-flex flex-column gap-2">
+                    <div th:if="${roadmap.missingCount() > 0}"
+                         class="d-flex align-items-start gap-3 p-3" style="background:#fef2f2;border-radius:10px;">
+                        <div style="width:32px;height:32px;background:#fee2e2;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-1-circle-fill" style="color:#ef4444;font-size:0.9rem;"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold" style="font-size:0.88rem;" th:text="'Add ' + ${roadmap.missingCount()} + ' missing skills'">Add missing skills</div>
+                            <div class="small" style="color:#64748b;">Use the + Add buttons above or connect your coding platforms to auto-import skills.</div>
+                        </div>
+                    </div>
+                    <div th:if="${roadmap.improvingCount() > 0}"
+                         class="d-flex align-items-start gap-3 p-3" style="background:#fffbeb;border-radius:10px;">
+                        <div style="width:32px;height:32px;background:#fef3c7;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-2-circle-fill" style="color:#d97706;font-size:0.9rem;"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold" style="font-size:0.88rem;" th:text="'Level up ' + ${roadmap.improvingCount()} + ' in-progress skills to 65%+'">Level up skills</div>
+                            <div class="small" style="color:#64748b;">Sync your coding platforms to auto-upgrade proficiency, or browse resources for each skill.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3 p-3" style="background:#eef2ff;border-radius:10px;">
+                        <div style="width:32px;height:32px;background:#e0e7ff;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-3-circle-fill" style="color:#6366f1;font-size:0.9rem;"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold" style="font-size:0.88rem;">Check upcoming placement drives</div>
+                            <div class="small" style="color:#64748b;">See which companies are visiting and review your eligibility gap for each drive.</div>
+                        </div>
+                        <a th:href="@{/student/drives}" class="ms-auto btn btn-sm align-self-center"
+                           style="background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:0.78rem;white-space:nowrap;">View Drives</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Chatbot -->
+<div id="chatbot-bubble" onclick="toggleChat()" style="position:fixed;bottom:24px;right:24px;width:52px;height:52px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px rgba(99,102,241,0.4);z-index:1000;transition:transform 0.2s;" onmouseenter="this.style.transform='scale(1.1)'" onmouseleave="this.style.transform='scale(1)'">
+    <i class="bi bi-robot text-white fs-5"></i>
+</div>
+<div id="chatbot-window" style="display:none;position:fixed;bottom:90px;right:24px;width:340px;background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.15);z-index:1000;overflow:hidden;border:1px solid #e2e8f0;">
+    <div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:1rem;display:flex;justify-content:space-between;align-items:center;">
+        <div class="d-flex align-items-center gap-2"><i class="bi bi-robot text-white fs-5"></i><div><div class="text-white fw-semibold small">SkillTrack Assistant</div><div style="color:rgba(255,255,255,0.75);font-size:0.7rem;">Ask about your career path</div></div></div>
+        <button onclick="toggleChat()" class="btn btn-sm" style="color:#fff;background:rgba(255,255,255,0.15);border:none;border-radius:8px;padding:0.25rem 0.5rem;"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="chat-messages" style="height:280px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:0.75rem;background:#f8fafc;">
+        <div class="d-flex gap-2"><div style="width:28px;height:28px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-robot text-white" style="font-size:0.7rem;"></i></div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:0 12px 12px 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;">Ask me which role suits you, or what skills you need!</div></div>
+    </div>
+    <div style="padding:0.75rem;border-top:1px solid #e2e8f0;background:#fff;display:flex;gap:0.5rem;">
+        <input id="chat-input" type="text" class="form-control form-control-sm" placeholder="Ask me anything..." style="border-radius:20px;font-size:0.82rem;" onkeypress="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()" class="btn btn-sm" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:20px;padding:0.25rem 0.75rem;"><i class="bi bi-send-fill"></i></button>
+    </div>
+</div>
+<script>
+function toggleChat(){const w=document.getElementById('chatbot-window');w.style.display=w.style.display==='none'?'flex':'none';if(w.style.display==='flex'){w.style.flexDirection='column';document.getElementById('chat-input').focus();}}
+function sendChat(){const input=document.getElementById('chat-input');const msg=input.value.trim();if(!msg)return;const msgs=document.getElementById('chat-messages');msgs.innerHTML+=`<div class="d-flex justify-content-end"><div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-radius:12px 12px 0 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;">${msg}</div></div>`;input.value='';msgs.scrollTop=msgs.scrollHeight;fetch('/student/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})}).then(r=>r.json()).then(d=>{msgs.innerHTML+=`<div class="d-flex gap-2"><div style="width:28px;height:28px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-robot text-white" style="font-size:0.7rem;"></i></div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:0 12px 12px 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;white-space:pre-line;">${d.reply||'Sorry, try again.'}</div></div>`;msgs.scrollTop=msgs.scrollHeight;});}
+</script>
+</body>
+</html>

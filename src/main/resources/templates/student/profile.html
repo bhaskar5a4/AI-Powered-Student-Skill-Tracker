@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - SkillTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #0f172a; }
+        .sidebar { background: #ffffff; min-height: 100vh; border-right: 1px solid #e2e8f0; width: 250px; min-width: 250px; }
+        .nav-link { color: #64748b !important; border-radius: 8px; transition: all 0.2s; }
+        .nav-link.active, .nav-link:hover { background: #eef2ff !important; color: #6366f1 !important; }
+        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; }
+        .avatar { width:80px; height:80px; background:linear-gradient(135deg,#6366f1,#8b5cf6); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:700; color:white; }
+        .progress { background: #e2e8f0; border-radius: 4px; }
+        .info-row { border-bottom: 1px solid rgba(0,0,0,0.06); padding: 0.75rem 0; }
+        .info-row:last-child { border-bottom: none; }
+        .form-control, .form-select { background: #f8fafc !important; border: 1px solid #e2e8f0 !important; color: #0f172a !important; border-radius: 8px; }
+        .form-control:focus, .form-select:focus { border-color: #6366f1 !important; box-shadow: 0 0 0 0.2rem rgba(99,102,241,0.2) !important; background: #fff !important; }
+        .form-label { font-size: 0.82rem; font-weight: 600; color: #64748b; }
+    </style>
+</head>
+<body>
+<div class="d-flex" style="min-height:100vh;">
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column p-3">
+        <div class="d-flex align-items-center gap-2 mb-4 px-2">
+            <div style="width:36px;height:36px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-lightning-charge-fill text-white"></i>
+            </div>
+            <span class="fw-bold fs-5" style="color:#0f172a;">SkillTrack</span>
+        </div>
+        <nav class="nav flex-column gap-1 flex-grow-1">
+            <a th:href="@{/student/dashboard}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a th:href="@{/student/skills}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-stars"></i> My Skills</a>
+            <a th:href="@{/student/career}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-map"></i> Career Roadmap</a>
+            <a th:href="@{/student/leaderboard}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-trophy"></i> Leaderboard</a>
+            <a th:href="@{/student/notifications}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-bell"></i> Notifications</a>
+            <a th:href="@{/student/recommendations}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-lightbulb"></i> Recommendations</a>
+            <a th:href="@{/student/resources}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-collection-play"></i> Resources</a>
+            <a th:href="@{/student/challenges}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-code-slash"></i> Challenges</a>
+            <a th:href="@{/student/drives}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-building"></i> Drives</a>
+            <a th:href="@{/student/profile}" class="nav-link active d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-person-circle"></i> Profile</a>
+        </nav>
+        <div class="mt-auto pt-3 border-top" style="border-color:#e2e8f0!important;">
+            <div class="d-flex align-items-center gap-2 px-2 mb-2">
+                <div style="width:32px;height:32px;background:#eef2ff;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-person-fill" style="color:#6366f1;"></i>
+                </div>
+                <div>
+                    <div class="small fw-semibold" style="color:#0f172a;" th:text="${user.name}">Student</div>
+                    <div class="small" style="color:#64748b;">STUDENT</div>
+                </div>
+            </div>
+            <a th:href="@{/auth/logout}" class="nav-link d-flex align-items-center gap-2 px-3 py-2 text-danger"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-grow-1 p-4" style="overflow-y:auto;">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-1" style="color:#0f172a;">My Profile</h4>
+                <p class="small mb-0" style="color:#64748b;">Your personal information and skill summary</p>
+            </div>
+            <button onclick="toggleEditForm()" class="btn btn-sm"
+                    style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;color:#fff;border-radius:8px;padding:0.4rem 1rem;">
+                <i class="bi bi-pencil-square me-1"></i> Edit Profile
+            </button>
+        </div>
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="alert alert-dismissible mb-4 d-flex align-items-center gap-2"
+             style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:10px;color:#059669;" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Edit Profile Form (hidden by default) -->
+        <div id="editProfileForm" style="display:none;" class="mb-4">
+            <div class="card">
+                <div class="card-header py-3 px-4 d-flex align-items-center gap-3" style="border-bottom:1px solid #e2e8f0;background:transparent;">
+                    <div style="width:38px;height:38px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-pencil text-white"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-semibold mb-0" style="color:#0f172a;">Edit Your Profile</h6>
+                        <p class="small mb-0" style="color:#64748b;">Fill in your academic and personal details</p>
+                    </div>
+                    <button type="button" class="btn-close ms-auto" onclick="toggleEditForm()"></button>
+                </div>
+                <div class="card-body px-4 py-4">
+                    <form th:action="@{/student/profile/update}" method="post">
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label class="form-label">Registration Number</label>
+                                <input type="text" name="registrationNumber" class="form-control"
+                                       placeholder="e.g. CS2022001"
+                                       th:value="${student != null ? student.registrationNumber : ''}">
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label">Department</label>
+                                <select name="departmentId" class="form-select">
+                                    <option value="">-- Select Department --</option>
+                                    <option th:each="dept : ${departments}"
+                                            th:value="${dept.id}"
+                                            th:text="${dept.name}"
+                                            th:selected="${student != null and student.department != null and student.department.id == dept.id}">
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-4">
+                                <label class="form-label">Batch</label>
+                                <input type="text" name="batch" class="form-control"
+                                       placeholder="e.g. 2022-2026"
+                                       th:value="${student != null ? student.batch : ''}">
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="form-label">Current Semester</label>
+                                <select name="currentSemester" class="form-select">
+                                    <option value="">-- Select --</option>
+                                    <option th:each="sem : ${#numbers.sequence(1, 8)}"
+                                            th:value="${sem}" th:text="${sem}"
+                                            th:selected="${student != null and student.currentSemester == sem}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="form-label">CGPA</label>
+                                <input type="number" name="cgpa" class="form-control"
+                                       placeholder="e.g. 8.5" step="0.01" min="0" max="10"
+                                       th:value="${student != null ? student.cgpa : ''}">
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label class="form-label"><i class="bi bi-linkedin me-1" style="color:#0077b5;"></i>LinkedIn URL</label>
+                                <input type="url" name="linkedinUrl" class="form-control"
+                                       placeholder="https://linkedin.com/in/yourname"
+                                       th:value="${student != null ? student.linkedinUrl : ''}">
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label"><i class="bi bi-github me-1"></i>GitHub URL</label>
+                                <input type="url" name="githubUrl" class="form-control"
+                                       placeholder="https://github.com/yourusername"
+                                       th:value="${student != null ? student.githubUrl : ''}">
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <label class="form-label"><i class="bi bi-globe me-1" style="color:#6366f1;"></i>Portfolio URL</label>
+                                <input type="url" name="portfolioUrl" class="form-control"
+                                       placeholder="https://yourportfolio.com"
+                                       th:value="${student != null ? student.portfolioUrl : ''}">
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-sm px-4 py-2 fw-semibold"
+                                    style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;color:#fff;border-radius:8px;">
+                                <i class="bi bi-check-circle me-1"></i> Save Changes
+                            </button>
+                            <button type="button" onclick="toggleEditForm()" class="btn btn-sm px-4 py-2"
+                                    style="background:#f1f5f9;border:1px solid #e2e8f0;color:#64748b;border-radius:8px;">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile View -->
+        <div class="row g-4">
+            <!-- Avatar Card -->
+            <div class="col-lg-4">
+                <div class="card p-4 text-center">
+                    <div class="avatar mx-auto mb-3" th:text="${#strings.substring(user.name, 0, 1)}">A</div>
+                    <h5 class="fw-bold mb-1" style="color:#0f172a;" th:text="${user.name}">Name</h5>
+                    <p class="small mb-3" style="color:#64748b;" th:text="${user.email}">email</p>
+                    <span class="badge mb-3" style="background:#eef2ff;color:#6366f1;font-size:0.75rem;">STUDENT</span>
+
+                    <div th:if="${student != null}">
+                        <div class="row g-2 text-center mt-2">
+                            <div class="col-4">
+                                <div class="fw-bold fs-5" style="color:#6366f1;" th:text="${student.skillScore}">0</div>
+                                <div class="small" style="color:#64748b;">Score</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-5" style="color:#10b981;" th:text="${student.completedAssessments}">0</div>
+                                <div class="small" style="color:#64748b;">Assessments</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-5" style="color:#f59e0b;" th:text="${student.streakDays}">0</div>
+                                <div class="small" style="color:#64748b;">Streak</div>
+                            </div>
+                        </div>
+
+                        <!-- Profile Links -->
+                        <div class="mt-3 d-flex justify-content-center gap-3" th:if="${student.linkedinUrl != null or student.githubUrl != null or student.portfolioUrl != null}">
+                            <a th:if="${student.linkedinUrl != null}" th:href="${student.linkedinUrl}"
+                               target="_blank" class="btn btn-sm" style="background:#eef2ff;color:#0077b5;border:none;border-radius:8px;padding:0.3rem 0.7rem;">
+                                <i class="bi bi-linkedin"></i>
+                            </a>
+                            <a th:if="${student.githubUrl != null}" th:href="${student.githubUrl}"
+                               target="_blank" class="btn btn-sm" style="background:#eef2ff;color:#0f172a;border:none;border-radius:8px;padding:0.3rem 0.7rem;">
+                                <i class="bi bi-github"></i>
+                            </a>
+                            <a th:if="${student.portfolioUrl != null}" th:href="${student.portfolioUrl}"
+                               target="_blank" class="btn btn-sm" style="background:#eef2ff;color:#6366f1;border:none;border-radius:8px;padding:0.3rem 0.7rem;">
+                                <i class="bi bi-globe"></i>
+                            </a>
+                        </div>
+
+                        <!-- Placement Readiness -->
+                        <div class="mt-4 text-start">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="small fw-semibold" style="color:#0f172a;">Placement Readiness</span>
+                                <span class="small" style="color:#6366f1;" th:text="${student.placementReadiness + '%'}">0%</span>
+                            </div>
+                            <div class="progress" style="height:6px;">
+                                <div class="progress-bar" th:style="'width:' + ${student.placementReadiness} + '%;background:linear-gradient(90deg,#6366f1,#8b5cf6);'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info + Skills -->
+            <div class="col-lg-8">
+                <div class="card p-4 mb-4">
+                    <h6 class="fw-semibold mb-3" style="color:#0f172a;"><i class="bi bi-person me-2" style="color:#6366f1;"></i>Personal Information</h6>
+                    <div class="info-row d-flex justify-content-between">
+                        <span class="small" style="color:#64748b;">Full Name</span>
+                        <span class="small fw-semibold" style="color:#0f172a;" th:text="${user.name}">Name</span>
+                    </div>
+                    <div class="info-row d-flex justify-content-between">
+                        <span class="small" style="color:#64748b;">Email</span>
+                        <span class="small fw-semibold" style="color:#0f172a;" th:text="${user.email}">email</span>
+                    </div>
+                    <div th:if="${student != null}">
+                        <div class="info-row d-flex justify-content-between">
+                            <span class="small" style="color:#64748b;">Registration No.</span>
+                            <span class="small fw-semibold" style="color:#0f172a;"
+                                  th:text="${student.registrationNumber != null and student.registrationNumber != '' ? student.registrationNumber : 'Not set'}">Not set</span>
+                        </div>
+                        <div class="info-row d-flex justify-content-between">
+                            <span class="small" style="color:#64748b;">Department</span>
+                            <span class="small fw-semibold" style="color:#0f172a;"
+                                  th:text="${student.department != null ? student.department.name : 'Not set'}">Not set</span>
+                        </div>
+                        <div class="info-row d-flex justify-content-between">
+                            <span class="small" style="color:#64748b;">Batch</span>
+                            <span class="small fw-semibold" style="color:#0f172a;"
+                                  th:text="${student.batch != null and student.batch != '' ? student.batch : 'Not set'}">Not set</span>
+                        </div>
+                        <div class="info-row d-flex justify-content-between">
+                            <span class="small" style="color:#64748b;">Semester</span>
+                            <span class="small fw-semibold" style="color:#0f172a;"
+                                  th:text="${student.currentSemester != null ? student.currentSemester : 'Not set'}">Not set</span>
+                        </div>
+                        <div class="info-row d-flex justify-content-between">
+                            <span class="small" style="color:#64748b;">CGPA</span>
+                            <span class="small fw-semibold" style="color:#0f172a;"
+                                  th:text="${student.cgpa != null ? student.cgpa : 'Not set'}">Not set</span>
+                        </div>
+                        <div class="info-row d-flex justify-content-between" th:if="${student.linkedinUrl != null}">
+                            <span class="small" style="color:#64748b;">LinkedIn</span>
+                            <a th:href="${student.linkedinUrl}" target="_blank" class="small fw-semibold" style="color:#6366f1;">View Profile</a>
+                        </div>
+                        <div class="info-row d-flex justify-content-between" th:if="${student.githubUrl != null}">
+                            <span class="small" style="color:#64748b;">GitHub</span>
+                            <a th:href="${student.githubUrl}" target="_blank" class="small fw-semibold" style="color:#6366f1;">View Profile</a>
+                        </div>
+                    </div>
+
+                    <!-- Nudge to fill profile if empty -->
+                    <div th:if="${student == null or student.registrationNumber == null}"
+                         class="mt-3 p-3 d-flex align-items-center gap-2"
+                         style="background:#eef2ff;border-radius:8px;border:1px solid #c7d2fe;">
+                        <i class="bi bi-info-circle-fill" style="color:#6366f1;"></i>
+                        <span class="small" style="color:#4338ca;">Click <strong>Edit Profile</strong> above to fill in your academic details.</span>
+                    </div>
+                </div>
+
+                <!-- Skills Summary -->
+                <div class="card p-4" th:unless="${#lists.isEmpty(studentSkills)}">
+                    <h6 class="fw-semibold mb-3" style="color:#0f172a;"><i class="bi bi-stars me-2" style="color:#6366f1;"></i>Skills Summary</h6>
+                    <div th:each="ss : ${studentSkills}" class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small" style="color:#0f172a;" th:text="${ss.skill.name}">Skill</span>
+                            <span class="small" style="color:#64748b;" th:text="${ss.proficiencyScore + '%'}">0%</span>
+                        </div>
+                        <div class="progress" style="height:5px;">
+                            <div class="progress-bar" th:style="'width:' + ${ss.proficiencyScore} + '%;background:linear-gradient(90deg,#6366f1,#8b5cf6);'"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty skills nudge -->
+                <div class="card p-4 text-center" th:if="${#lists.isEmpty(studentSkills)}">
+                    <i class="bi bi-stars fs-2 mb-2" style="color:#c7d2fe;"></i>
+                    <p class="small mb-0" style="color:#64748b;">No skills tracked yet. Visit <a th:href="@{/student/skills}" style="color:#6366f1;">My Skills</a> to add your first skill.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleEditForm() {
+    const form = document.getElementById('editProfileForm');
+    if (form.style.display === 'none') {
+        form.style.display = 'block';
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+        form.style.display = 'none';
+    }
+}
+</script>
+
+<!-- Chatbot Widget -->
+<div id="chatbot-bubble" onclick="toggleChat()" style="position:fixed;bottom:24px;right:24px;width:52px;height:52px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px rgba(99,102,241,0.4);z-index:1000;transition:transform 0.2s;" onmouseenter="this.style.transform='scale(1.1)'" onmouseleave="this.style.transform='scale(1)'">
+    <i class="bi bi-robot text-white fs-5"></i>
+</div>
+<div id="chatbot-window" style="display:none;position:fixed;bottom:90px;right:24px;width:340px;background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.15);z-index:1000;overflow:hidden;border:1px solid #e2e8f0;">
+    <div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:1rem;display:flex;justify-content:space-between;align-items:center;">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-robot text-white fs-5"></i>
+            <div>
+                <div class="text-white fw-semibold small">SkillTrack Assistant</div>
+                <div style="color:rgba(255,255,255,0.75);font-size:0.7rem;">Powered by rule-based AI</div>
+            </div>
+        </div>
+        <button onclick="toggleChat()" class="btn btn-sm" style="color:#fff;background:rgba(255,255,255,0.15);border:none;border-radius:8px;padding:0.25rem 0.5rem;"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="chat-messages" style="height:300px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:0.75rem;background:#f8fafc;">
+        <div class="d-flex gap-2">
+            <div style="width:28px;height:28px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-robot text-white" style="font-size:0.7rem;"></i></div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:0 12px 12px 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;color:#0f172a;">Hi! I'm your SkillTrack assistant. Ask me about your skills, placement readiness, or upcoming drives! 👋</div>
+        </div>
+    </div>
+    <div style="padding:0.75rem;border-top:1px solid #e2e8f0;background:#fff;display:flex;gap:0.5rem;">
+        <input id="chat-input" type="text" class="form-control form-control-sm" placeholder="Ask me anything..." style="border-radius:20px;font-size:0.82rem;" onkeypress="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()" class="btn btn-sm" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:20px;padding:0.25rem 0.75rem;"><i class="bi bi-send-fill"></i></button>
+    </div>
+</div>
+<script>
+function toggleChat(){const w=document.getElementById('chatbot-window');w.style.display=w.style.display==='none'?'flex':'none';if(w.style.display==='flex'){w.style.flexDirection='column';document.getElementById('chat-input').focus();}}
+function sendChat(){
+    const input=document.getElementById('chat-input');
+    const msg=input.value.trim();
+    if(!msg)return;
+    const msgs=document.getElementById('chat-messages');
+    msgs.innerHTML+=`<div class="d-flex justify-content-end"><div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-radius:12px 12px 0 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;">${msg}</div></div>`;
+    input.value='';
+    msgs.scrollTop=msgs.scrollHeight;
+    fetch('/student/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})})
+    .then(r=>r.json()).then(data=>{
+        const reply=data.reply||'Sorry, I could not process that.';
+        msgs.innerHTML+=`<div class="d-flex gap-2"><div style="width:28px;height:28px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-robot text-white" style="font-size:0.7rem;"></i></div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:0 12px 12px 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;color:#0f172a;white-space:pre-line;">${reply}</div></div>`;
+        msgs.scrollTop=msgs.scrollHeight;
+    }).catch(()=>{msgs.innerHTML+=`<div class="d-flex gap-2"><div style="width:28px;height:28px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-exclamation text-white" style="font-size:0.7rem;"></i></div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:0 12px 12px 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;color:#ef4444;">Connection error. Please try again.</div></div>`;msgs.scrollTop=msgs.scrollHeight;});
+}
+</script>
+</body>
+</html>

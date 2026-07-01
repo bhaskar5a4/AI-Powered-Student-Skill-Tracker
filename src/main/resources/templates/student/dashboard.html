@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SkillTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #0f172a; }
+        .sidebar { background: #ffffff; min-height: 100vh; border-right: 1px solid #e2e8f0; width: 250px; min-width: 250px; }
+        .nav-link { color: #64748b !important; border-radius: 8px; transition: all 0.2s; }
+        .nav-link.active, .nav-link:hover { background: #eef2ff !important; color: #6366f1 !important; }
+        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; }
+        .stat-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; }
+        .main-content { flex: 1; min-width: 0; overflow-y: auto; }
+        .progress { background: #e2e8f0; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div class="d-flex" style="min-height:100vh;">
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column p-3">
+        <div class="d-flex align-items-center gap-2 mb-4 px-2">
+            <div style="width:36px;height:36px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-lightning-charge-fill text-white"></i>
+            </div>
+            <span class="fw-bold fs-5" style="color:#0f172a;">SkillTrack</span>
+        </div>
+        <nav class="nav flex-column gap-1 flex-grow-1">
+            <a th:href="@{/student/dashboard}" class="nav-link active d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a th:href="@{/student/skills}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-stars"></i> My Skills</a>
+            <a th:href="@{/student/career}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-map"></i> Career Roadmap</a>
+            <a th:href="@{/student/leaderboard}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-trophy"></i> Leaderboard</a>
+            <a th:href="@{/student/notifications}" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+                <i class="bi bi-bell"></i> Notifications
+                <span th:if="${unreadNotifications > 0}" class="badge rounded-pill ms-auto" style="background:#6366f1;" th:text="${unreadNotifications}"></span>
+            </a>
+            <a th:href="@{/student/recommendations}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-lightbulb"></i> Recommendations</a>
+            <a th:href="@{/student/resources}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-collection-play"></i> Resources</a>
+            <a th:href="@{/student/challenges}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-code-slash"></i> Challenges</a>
+            <a th:href="@{/student/drives}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-building"></i> Drives</a>
+            <a th:href="@{/student/profile}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-person-circle"></i> Profile</a>
+        </nav>
+        <div class="mt-auto pt-3 border-top" style="border-color:#e2e8f0!important;">
+            <div class="d-flex align-items-center gap-2 px-2 mb-2">
+                <div style="width:32px;height:32px;background:#eef2ff;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-person-fill" style="color:#6366f1;"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <div class="small fw-semibold text-truncate" style="color:#0f172a;" th:text="${user.name}">Student</div>
+                    <div class="small" style="color:#64748b;">STUDENT</div>
+                </div>
+            </div>
+            <a th:href="@{/auth/logout}" class="nav-link d-flex align-items-center gap-2 px-3 py-2 text-danger"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content p-4">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-1" style="color:#0f172a;">Welcome back, <span th:text="${user.name}">Student</span>!</h4>
+                <p class="small mb-0" style="color:#64748b;">Here's your skill progress overview</p>
+            </div>
+            <a th:href="@{/student/assessments}" class="btn btn-sm text-white" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;">
+                <i class="bi bi-play-circle me-1"></i>Take Assessment
+            </a>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="small fw-semibold" style="color:#64748b;">Total Skills</span>
+                        <div style="width:36px;height:36px;background:#eef2ff;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-stars" style="color:#6366f1;"></i>
+                        </div>
+                    </div>
+                    <div class="fs-3 fw-bold" style="color:#6366f1;" th:text="${totalSkills}">0</div>
+                    <div class="small" style="color:#64748b;">Skills tracked</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="small fw-semibold" style="color:#64748b;">Skill Score</span>
+                        <div style="width:36px;height:36px;background:#ecfdf5;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-graph-up-arrow" style="color:#10b981;"></i>
+                        </div>
+                    </div>
+                    <div class="fs-3 fw-bold" style="color:#10b981;" th:text="${skillScore}">0</div>
+                    <div class="small" style="color:#64748b;">Average proficiency</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="small fw-semibold" style="color:#64748b;">Assessments Done</span>
+                        <div style="width:36px;height:36px;background:#fffbeb;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-clipboard-check" style="color:#f59e0b;"></i>
+                        </div>
+                    </div>
+                    <div class="fs-3 fw-bold" style="color:#f59e0b;" th:text="${assessmentsDone}">0</div>
+                    <div class="small" style="color:#64748b;">Completed</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="small fw-semibold" style="color:#64748b;">Global Rank</span>
+                        <div style="width:36px;height:36px;background:#fef2f2;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-trophy" style="color:#ef4444;"></i>
+                        </div>
+                    </div>
+                    <div class="fs-3 fw-bold" style="color:#ef4444;">#<span th:text="${rank}">0</span></div>
+                    <div class="small" style="color:#64748b;">Overall ranking</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Performance Widget -->
+        <div th:if="${student != null and student.lastWeeklyScore != null}" class="card p-4 mb-4"
+             style="border-color:#c7d2fe;background:linear-gradient(135deg,#fafbff,#f5f3ff);">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+                                background:conic-gradient(
+                                    #6366f1 [[${student.lastWeeklyScore}]]%,
+                                    #e2e8f0 [[${student.lastWeeklyScore}]]% 100%
+                                );">
+                        <div style="width:42px;height:42px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                            <span class="fw-bold" style="color:#6366f1;font-size:0.8rem;" th:text="${student.lastWeeklyScore}">0</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="small fw-semibold" style="color:#64748b;">Weekly Performance Score</div>
+                        <div class="fw-bold" style="color:#4338ca;font-size:1.1rem;" th:text="${student.lastWeeklyScore} + '/100'">0/100</div>
+                        <div class="small" style="color:#94a3b8;"
+                             th:text="'Scored on ' + ${#temporals.format(student.lastWeeklyScoreDate, 'dd MMM yyyy')}">Date</div>
+                    </div>
+                </div>
+                <div class="flex-grow-1" style="max-width:480px;">
+                    <p class="small mb-0" style="color:#64748b;" th:text="${student.lastWeeklyFeedback}">Feedback</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Skill Radar Chart -->
+            <div class="col-lg-6">
+                <div class="card p-4 h-100">
+                    <h6 class="fw-semibold mb-3" style="color:#0f172a;"><i class="bi bi-diagram-3 me-2" style="color:#6366f1;"></i>Skill Radar</h6>
+                    <div style="position:relative;height:280px;">
+                        <canvas id="skillRadar"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Skills -->
+            <div class="col-lg-6">
+                <div class="card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-semibold mb-0" style="color:#0f172a;"><i class="bi bi-stars me-2" style="color:#6366f1;"></i>Top Skills</h6>
+                        <a th:href="@{/student/skills}" class="btn btn-sm btn-outline-secondary">View All</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recentSkills)}" class="small text-center py-4" style="color:#64748b;">
+                        No skills tracked yet. <a th:href="@{/student/skills}">Add skills</a>
+                    </div>
+                    <div th:each="ss : ${recentSkills}" class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold" style="color:#0f172a;" th:text="${ss.skill.name}">Skill</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge" style="background:#eef2ff;color:#6366f1;font-size:0.7rem;" th:text="${ss.level}">LEVEL</span>
+                                <span class="small" style="color:#64748b;" th:text="${ss.proficiencyScore + '%'}">0%</span>
+                            </div>
+                        </div>
+                        <div class="progress" style="height:6px;">
+                            <div class="progress-bar"
+                                 th:style="'width:' + ${ss.proficiencyScore} + '%;background:linear-gradient(90deg,#6366f1,#8b5cf6);'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Placement Readiness -->
+            <div class="col-lg-6">
+                <div class="card p-4">
+                    <h6 class="fw-semibold mb-3" style="color:#0f172a;"><i class="bi bi-briefcase me-2" style="color:#6366f1;"></i>Placement Readiness</h6>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="position:relative;width:80px;height:80px;">
+                            <canvas id="readinessChart" width="80" height="80"></canvas>
+                            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+                                <span class="fw-bold" style="color:#0f172a;font-size:1rem;" th:text="${placementReadiness + '%'}">0%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="fw-semibold" style="color:#0f172a;">Overall Readiness</div>
+                            <div class="small" style="color:#64748b;">Based on skills, assessments &amp; profile</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard Preview -->
+            <div class="col-lg-6">
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-semibold mb-0" style="color:#0f172a;"><i class="bi bi-trophy me-2" style="color:#6366f1;"></i>Leaderboard</h6>
+                        <a th:href="@{/student/leaderboard}" class="btn btn-sm btn-outline-secondary">View All</a>
+                    </div>
+                    <div th:each="s,stat : ${leaderboard}" class="d-flex align-items-center gap-3 py-2"
+                         th:style="${!stat.last} ? 'border-bottom:1px solid rgba(0,0,0,0.06)' : ''">
+                        <div class="fw-bold text-center" style="width:28px;color:#64748b;font-size:0.85rem;">
+                            <span th:if="${stat.index == 0}">&#127951;</span>
+                            <span th:if="${stat.index == 1}">&#127952;</span>
+                            <span th:if="${stat.index == 2}">&#127953;</span>
+                            <span th:if="${stat.index > 2}" th:text="${stat.index + 1}">#4</span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="small fw-semibold" style="color:#0f172a;" th:text="${s.user.name}">Name</div>
+                        </div>
+                        <div class="small fw-bold" style="color:#6366f1;" th:text="${s.skillScore}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const skillLabels = /*[[${skillLabels}]]*/ [];
+    const skillScores = /*[[${skillScores}]]*/ [];
+    const readiness = /*[[${placementReadiness}]]*/ 0;
+
+    // Radar chart
+    const parsedLabels = JSON.parse(skillLabels || '[]');
+    const parsedScores = JSON.parse(skillScores || '[]');
+    if (parsedLabels.length > 0) {
+        new Chart(document.getElementById('skillRadar'), {
+            type: 'radar',
+            data: {
+                labels: parsedLabels,
+                datasets: [{
+                    label: 'Proficiency',
+                    data: parsedScores,
+                    backgroundColor: 'rgba(99,102,241,0.1)',
+                    borderColor: '#6366f1',
+                    pointBackgroundColor: '#6366f1',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#6366f1'
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { r: { min: 0, max: 100, ticks: { color: '#64748b', backdropColor: 'transparent', stepSize: 25 }, grid: { color: 'rgba(0,0,0,0.06)' }, pointLabels: { color: '#64748b', font: { size: 11 } }, angleLines: { color: 'rgba(0,0,0,0.06)' } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    // Readiness doughnut
+    new Chart(document.getElementById('readinessChart'), {
+        type: 'doughnut',
+        data: {
+            datasets: [{
+                data: [readiness, 100 - readiness],
+                backgroundColor: ['#6366f1', '#e2e8f0'],
+                borderWidth: 0
+            }]
+        },
+        options: { responsive: false, cutout: '75%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+    });
+</script>
+
+<!-- Chatbot Widget -->
+<div id="chatbot-bubble" onclick="toggleChat()" style="position:fixed;bottom:24px;right:24px;width:52px;height:52px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px rgba(99,102,241,0.4);z-index:1000;transition:transform 0.2s;" onmouseenter="this.style.transform='scale(1.1)'" onmouseleave="this.style.transform='scale(1)'">
+    <i class="bi bi-robot text-white fs-5"></i>
+</div>
+<div id="chatbot-window" style="display:none;position:fixed;bottom:90px;right:24px;width:340px;background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.15);z-index:1000;overflow:hidden;border:1px solid #e2e8f0;">
+    <div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:1rem;display:flex;justify-content:space-between;align-items:center;">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-robot text-white fs-5"></i>
+            <div>
+                <div class="text-white fw-semibold small">SkillTrack Assistant</div>
+                <div style="color:rgba(255,255,255,0.75);font-size:0.7rem;">Powered by rule-based AI</div>
+            </div>
+        </div>
+        <button onclick="toggleChat()" class="btn btn-sm" style="color:#fff;background:rgba(255,255,255,0.15);border:none;border-radius:8px;padding:0.25rem 0.5rem;"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="chat-messages" style="height:300px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:0.75rem;background:#f8fafc;">
+        <div class="d-flex gap-2">
+            <div style="width:28px;height:28px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-robot text-white" style="font-size:0.7rem;"></i></div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:0 12px 12px 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;color:#0f172a;">Hi! I'm your SkillTrack assistant. Ask me about your skills, placement readiness, or upcoming drives! 👋</div>
+        </div>
+    </div>
+    <div style="padding:0.75rem;border-top:1px solid #e2e8f0;background:#fff;display:flex;gap:0.5rem;">
+        <input id="chat-input" type="text" class="form-control form-control-sm" placeholder="Ask me anything..." style="border-radius:20px;font-size:0.82rem;" onkeypress="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()" class="btn btn-sm" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:20px;padding:0.25rem 0.75rem;"><i class="bi bi-send-fill"></i></button>
+    </div>
+</div>
+<script>
+function toggleChat(){const w=document.getElementById('chatbot-window');w.style.display=w.style.display==='none'?'flex':'none';if(w.style.display==='flex'){w.style.flexDirection='column';document.getElementById('chat-input').focus();}}
+function sendChat(){
+    const input=document.getElementById('chat-input');
+    const msg=input.value.trim();
+    if(!msg)return;
+    const msgs=document.getElementById('chat-messages');
+    msgs.innerHTML+=`<div class="d-flex justify-content-end"><div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-radius:12px 12px 0 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;">${msg}</div></div>`;
+    input.value='';
+    msgs.scrollTop=msgs.scrollHeight;
+    fetch('/student/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})})
+    .then(r=>r.json()).then(data=>{
+        const reply=data.reply||'Sorry, I could not process that.';
+        msgs.innerHTML+=`<div class="d-flex gap-2"><div style="width:28px;height:28px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-robot text-white" style="font-size:0.7rem;"></i></div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:0 12px 12px 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;color:#0f172a;white-space:pre-line;">${reply}</div></div>`;
+        msgs.scrollTop=msgs.scrollHeight;
+    }).catch(()=>{msgs.innerHTML+=`<div class="d-flex gap-2"><div style="width:28px;height:28px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-exclamation text-white" style="font-size:0.7rem;"></i></div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:0 12px 12px 12px;padding:0.6rem 0.8rem;max-width:240px;font-size:0.82rem;color:#ef4444;">Connection error. Please try again.</div></div>`;msgs.scrollTop=msgs.scrollHeight;});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Performance - SkillTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #0f172a; }
+        .sidebar { background: #fff; min-height: 100vh; border-right: 1px solid #e2e8f0; width: 250px; min-width: 250px; }
+        .nav-link { color: #64748b !important; border-radius: 8px; transition: all 0.2s; }
+        .nav-link.active, .nav-link:hover { background: #eef2ff !important; color: #6366f1 !important; }
+        .card { border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+        .target-card { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 16px; background: #fff; }
+        .target-card.lc { border-color: #fed7aa; background: #fff7ed; }
+        .target-card.gh { border-color: #d1d5db; background: #f9fafb; }
+        .target-card.sk { border-color: #c7d2fe; background: #eef2ff; }
+    </style>
+</head>
+<body>
+<div class="d-flex" style="min-height:100vh;">
+
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column p-3">
+        <div class="d-flex align-items-center gap-2 mb-4 px-2">
+            <div style="width:36px;height:36px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-lightning-charge-fill text-white"></i>
+            </div>
+            <span class="fw-bold fs-5">SkillTrack</span>
+        </div>
+        <nav class="nav flex-column gap-1 flex-grow-1">
+            <a th:href="@{/faculty/dashboard}"  class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a th:href="@{/faculty/students}"   class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-people"></i> Students</a>
+            <a th:href="@{/faculty/resources}"  class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-collection-play"></i> Resources</a>
+            <a th:href="@{/faculty/challenges}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-code-slash"></i> Challenges</a>
+            <a th:href="@{/faculty/weekly}"     class="nav-link active d-flex align-items-center gap-2 px-3 py-2"><i class="bi bi-calendar-week"></i> Weekly Goals</a>
+        </nav>
+        <div class="mt-auto pt-3 border-top" style="border-color:#e2e8f0!important;">
+            <div class="d-flex align-items-center gap-2 px-2 mb-2">
+                <div style="width:32px;height:32px;background:#eef2ff;border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-person-fill" style="color:#6366f1;"></i></div>
+                <div><div class="small fw-semibold" th:text="${user.name}">Faculty</div><div class="small" style="color:#64748b;">FACULTY</div></div>
+            </div>
+            <a th:href="@{/auth/logout}" class="nav-link d-flex align-items-center gap-2 px-3 py-2 text-danger"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex-grow-1 p-4" style="overflow-y:auto;">
+
+        <!-- Flash -->
+        <div th:if="${successMessage}" class="alert border-0 mb-3 py-2" style="background:#f0fdf4;color:#15803d;border-radius:10px;" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}"   class="alert border-0 mb-3 py-2" style="background:#fef2f2;color:#dc2626;border-radius:10px;" th:text="${errorMessage}"></div>
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+                <h4 class="fw-bold mb-1">Weekly Performance Goals</h4>
+                <p class="small mb-0" style="color:#64748b;">
+                    Set weekly targets → system auto-scores every student every Monday at 8 AM and sends them a personalised report.
+                </p>
+            </div>
+            <!-- Manual trigger -->
+            <form action="/faculty/weekly/send-now" method="post">
+                <button type="submit" class="btn fw-semibold px-4"
+                        style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:10px;"
+                        th:disabled="${activeGoal == null}"
+                        onclick="return confirm('Send performance reports to all students now?')">
+                    <i class="bi bi-send me-2"></i>Send Reports Now
+                </button>
+            </form>
+        </div>
+
+        <!-- How it works banner -->
+        <div class="card p-4 mb-4" style="background:linear-gradient(135deg,#eef2ff,#f5f3ff);border-color:#c7d2fe;">
+            <div class="fw-bold mb-2" style="color:#4338ca;"><i class="bi bi-magic me-2"></i>How AI Automation Works</div>
+            <div class="row g-3">
+                <div class="col-sm-3 text-center">
+                    <div style="font-size:1.6rem;">📋</div>
+                    <div class="small fw-semibold mt-1">1. You set the goal</div>
+                    <div class="small" style="color:#64748b;">Define LeetCode, GitHub & skill targets for the week</div>
+                </div>
+                <div class="col-sm-3 text-center">
+                    <div style="font-size:1.6rem;">⚙️</div>
+                    <div class="small fw-semibold mt-1">2. System scores everyone</div>
+                    <div class="small" style="color:#64748b;">Every Monday 8 AM — auto-calculated for all students</div>
+                </div>
+                <div class="col-sm-3 text-center">
+                    <div style="font-size:1.6rem;">🤖</div>
+                    <div class="small fw-semibold mt-1">3. Smart feedback sent</div>
+                    <div class="small" style="color:#64748b;">Each student gets a personalised improvement report</div>
+                </div>
+                <div class="col-sm-3 text-center">
+                    <div style="font-size:1.6rem;">📈</div>
+                    <div class="small fw-semibold mt-1">4. Student sees score</div>
+                    <div class="small" style="color:#64748b;">Dashboard widget + notification with action plan</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Left: Active goal + Create form -->
+            <div class="col-lg-5">
+
+                <!-- Active Goal -->
+                <div class="card p-4 mb-4" th:if="${activeGoal != null}"
+                     style="border-color:#c7d2fe;background:linear-gradient(135deg,#fafbff,#f5f3ff);">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="badge mb-1" style="background:#dcfce7;color:#16a34a;font-size:0.7rem;">ACTIVE</span>
+                            <h6 class="fw-bold mb-0" th:text="${activeGoal.title}">Goal Title</h6>
+                        </div>
+                        <div class="text-end small" style="color:#64748b;">
+                            <div th:text="${#temporals.format(activeGoal.weekStart, 'dd MMM')} + ' – ' + ${#temporals.format(activeGoal.weekEnd, 'dd MMM yyyy')}">Week</div>
+                            <div th:text="${totalStudents} + ' students enrolled'">0 students</div>
+                        </div>
+                    </div>
+                    <p class="small mb-3" style="color:#64748b;" th:text="${activeGoal.description}">Description</p>
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <div class="target-card lc text-center">
+                                <div class="fw-bold fs-5" style="color:#d97706;" th:text="${activeGoal.targetLeetcodeProblems}">30</div>
+                                <div class="small" style="color:#92400e;">LeetCode target</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="target-card gh text-center">
+                                <div class="fw-bold fs-5" style="color:#374151;" th:text="${activeGoal.targetGithubRepos}">5</div>
+                                <div class="small" style="color:#6b7280;">GitHub repos</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="target-card sk text-center">
+                                <div class="fw-bold fs-5" style="color:#6366f1;" th:text="${activeGoal.targetSkillScore}">60</div>
+                                <div class="small" style="color:#4338ca;">Skill score</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${activeGoal == null}" class="card p-4 mb-4 text-center" style="border-style:dashed;">
+                    <div style="font-size:2rem;">📋</div>
+                    <div class="fw-semibold mt-2 mb-1">No active goal</div>
+                    <div class="small" style="color:#64748b;">Create a goal below to start the automation.</div>
+                </div>
+
+                <!-- Create Form -->
+                <div class="card p-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-plus-circle me-2" style="color:#6366f1;"></i>Set New Weekly Goal
+                    </h6>
+                    <form action="/faculty/weekly/add" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Goal Title</label>
+                            <input type="text" name="title" class="form-control form-control-sm"
+                                   placeholder="e.g. Week 5 — DSA Sprint" required
+                                   style="border-radius:8px;border-color:#e2e8f0;">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Week Start</label>
+                                <input type="date" name="weekStart" class="form-control form-control-sm" required
+                                       style="border-radius:8px;border-color:#e2e8f0;">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Week End</label>
+                                <input type="date" name="weekEnd" class="form-control form-control-sm" required
+                                       style="border-radius:8px;border-color:#e2e8f0;">
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold" style="color:#d97706;">LeetCode Target</label>
+                                <input type="number" name="targetLeetcodeProblems" value="30" min="1" class="form-control form-control-sm"
+                                       style="border-radius:8px;border-color:#fed7aa;" required>
+                                <div class="small mt-1" style="color:#94a3b8;">Total problems</div>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">GitHub Repos</label>
+                                <input type="number" name="targetGithubRepos" value="5" min="1" class="form-control form-control-sm"
+                                       style="border-radius:8px;border-color:#e2e8f0;" required>
+                                <div class="small mt-1" style="color:#94a3b8;">Public repos</div>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold" style="color:#6366f1;">Skill Score</label>
+                                <input type="number" name="targetSkillScore" value="60" min="1" max="100" step="0.5" class="form-control form-control-sm"
+                                       style="border-radius:8px;border-color:#c7d2fe;" required>
+                                <div class="small mt-1" style="color:#94a3b8;">Average %</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Description / Focus Areas</label>
+                            <textarea name="description" class="form-control form-control-sm" rows="2"
+                                      placeholder="e.g. Focus on Binary Trees, Graphs, and DP problems this week"
+                                      style="border-radius:8px;border-color:#e2e8f0;"></textarea>
+                        </div>
+                        <button type="submit" class="btn w-100 fw-semibold"
+                                style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:10px;">
+                            <i class="bi bi-check-circle me-2"></i>Activate Goal
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right: History -->
+            <div class="col-lg-7">
+                <div class="card p-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-clock-history me-2" style="color:#6366f1;"></i>Goal History
+                    </h6>
+                    <div th:if="${#lists.isEmpty(allGoals)}" class="text-center py-4 small" style="color:#94a3b8;">
+                        No goals created yet.
+                    </div>
+                    <div class="d-flex flex-column gap-3" th:unless="${#lists.isEmpty(allGoals)}">
+                        <div th:each="goal : ${allGoals}" class="p-3" style="border:1px solid #e2e8f0;border-radius:12px;">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <span th:if="${goal.active}" class="badge me-2" style="background:#dcfce7;color:#16a34a;font-size:0.68rem;">ACTIVE</span>
+                                    <span th:unless="${goal.active}" class="badge me-2" style="background:#f1f5f9;color:#64748b;font-size:0.68rem;">PAST</span>
+                                    <span class="fw-semibold" style="font-size:0.88rem;" th:text="${goal.title}">Title</span>
+                                </div>
+                                <span class="small" style="color:#94a3b8;"
+                                      th:text="${#temporals.format(goal.weekStart, 'dd MMM')} + ' – ' + ${#temporals.format(goal.weekEnd, 'dd MMM')}">Date</span>
+                            </div>
+                            <div class="d-flex gap-3 small" style="color:#64748b;">
+                                <span>🟡 LC: <strong th:text="${goal.targetLeetcodeProblems}">30</strong></span>
+                                <span>⬛ GH: <strong th:text="${goal.targetGithubRepos}">5</strong> repos</span>
+                                <span>⭐ Skill: <strong th:text="${goal.targetSkillScore}">60</strong>%</span>
+                            </div>
+                            <div th:if="${goal.description != null}" class="small mt-2" style="color:#94a3b8;" th:text="${goal.description}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

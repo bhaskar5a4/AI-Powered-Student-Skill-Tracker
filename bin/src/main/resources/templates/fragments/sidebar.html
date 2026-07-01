@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head><title>Sidebar Fragment</title></head>
+<body>
+
+<div th:fragment="sidebar(user)" class="sidebar d-flex flex-column p-3" style="width:250px; min-width:250px;">
+    <!-- Brand -->
+    <div class="d-flex align-items-center gap-2 mb-4 px-2">
+        <div style="width:36px;height:36px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <i class="bi bi-lightning-charge-fill text-white"></i>
+        </div>
+        <span class="fw-bold fs-5" style="color:#e2e8f0;">SkillTrack</span>
+    </div>
+
+    <!-- Student Nav -->
+    <nav th:if="${user.role.name() == 'STUDENT'}" class="nav flex-column gap-1 flex-grow-1">
+        <a th:href="@{/student/dashboard}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/dashboard')} ? 'active' : ''">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a th:href="@{/student/skills}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/skills')} ? 'active' : ''">
+            <i class="bi bi-stars"></i> My Skills
+        </a>
+        <a th:href="@{/student/assessments}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/assessments')} ? 'active' : ''">
+            <i class="bi bi-clipboard-check"></i> Assessments
+        </a>
+        <a th:href="@{/student/leaderboard}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/leaderboard')} ? 'active' : ''">
+            <i class="bi bi-trophy"></i> Leaderboard
+        </a>
+        <a th:href="@{/student/notifications}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/notifications')} ? 'active' : ''">
+            <i class="bi bi-bell"></i> Notifications
+        </a>
+        <a th:href="@{/student/recommendations}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/recommendations')} ? 'active' : ''">
+            <i class="bi bi-lightbulb"></i> Recommendations
+        </a>
+        <a th:href="@{/student/profile}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/profile')} ? 'active' : ''">
+            <i class="bi bi-person-circle"></i> Profile
+        </a>
+    </nav>
+
+    <!-- Faculty Nav -->
+    <nav th:if="${user.role.name() == 'FACULTY'}" class="nav flex-column gap-1 flex-grow-1">
+        <a th:href="@{/faculty/dashboard}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/dashboard')} ? 'active' : ''">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a th:href="@{/faculty/students}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/students')} ? 'active' : ''">
+            <i class="bi bi-people"></i> My Students
+        </a>
+        <a th:href="@{/faculty/create-assessment}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/create-assessment')} ? 'active' : ''">
+            <i class="bi bi-plus-circle"></i> Create Assessment
+        </a>
+    </nav>
+
+    <!-- Admin Nav -->
+    <nav th:if="${user.role.name() == 'ADMIN'}" class="nav flex-column gap-1 flex-grow-1">
+        <a th:href="@{/admin/dashboard}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/dashboard')} ? 'active' : ''">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a th:href="@{/admin/users}" class="nav-link d-flex align-items-center gap-2 px-3 py-2"
+           th:classappend="${#httpServletRequest.requestURI.contains('/users')} ? 'active' : ''">
+            <i class="bi bi-people"></i> Users
+        </a>
+    </nav>
+
+    <!-- Logout -->
+    <div class="mt-auto pt-3 border-top" style="border-color:rgba(255,255,255,0.08)!important;">
+        <div class="d-flex align-items-center gap-2 px-2 mb-2">
+            <div style="width:32px;height:32px;background:rgba(99,102,241,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-person-fill text-secondary" style="font-size:0.9rem;"></i>
+            </div>
+            <div class="overflow-hidden">
+                <div class="small fw-semibold text-truncate" style="color:#e2e8f0;" th:text="${user.name}">User Name</div>
+                <div class="small text-secondary text-truncate" th:text="${user.role}">ROLE</div>
+            </div>
+        </div>
+        <a th:href="@{/auth/logout}" class="nav-link d-flex align-items-center gap-2 px-3 py-2 text-danger">
+            <i class="bi bi-box-arrow-right"></i> Sign Out
+        </a>
+    </div>
+</div>
+
+</body>
+</html>

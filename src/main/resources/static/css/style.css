@@ -1,0 +1,171 @@
+/* SkillTrack - Light Minimal Theme */
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+/* ── Sidebar ──────────────────────────────── */
+.sidebar {
+    background: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    min-height: 100vh;
+    width: 240px;
+    min-width: 240px;
+}
+
+.sidebar .nav-link {
+    color: #64748b;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    transition: background 0.15s, color 0.15s;
+}
+
+.sidebar .nav-link:hover {
+    background: #eef2ff;
+    color: #6366f1;
+}
+
+.sidebar .nav-link.active {
+    background: #eef2ff;
+    color: #6366f1;
+    font-weight: 600;
+}
+
+/* ── Cards ────────────────────────────────── */
+.stat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.card-light {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+/* ── Badges & Pills ───────────────────────── */
+.badge-skill {
+    background: #eef2ff;
+    color: #6366f1;
+    border: 1px solid #c7d2fe;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.5rem;
+}
+
+/* ── Progress bars ────────────────────────── */
+.progress-thin {
+    height: 6px;
+    border-radius: 3px;
+    background: #e2e8f0;
+}
+
+/* ── Tables ───────────────────────────────── */
+.table-light-custom {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: rgba(0, 0, 0, 0.06);
+}
+
+.table-light-custom th {
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.table-light-custom tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* ── Difficulty badges ────────────────────── */
+.badge-easy   { background: #d1fae5; color: #059669; border: 1px solid #a7f3d0; border-radius: 6px; }
+.badge-medium { background: #fef3c7; color: #d97706; border: 1px solid #fde68a; border-radius: 6px; }
+.badge-hard   { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; border-radius: 6px; }
+
+/* ── Misc ─────────────────────────────────── */
+.text-indigo  { color: #6366f1; }
+.text-violet  { color: #7c3aed; }
+.bg-indigo-subtle { background: #eef2ff; }
+
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.rank-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.main-content {
+    overflow-y: auto;
+    max-height: 100vh;
+}
+
+/* ── Form controls ────────────────────────── */
+.form-control, .form-select {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    border-radius: 8px;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.2) !important;
+    background: #fff !important;
+}
+
+.form-control::placeholder {
+    color: #94a3b8;
+}
+
+/* ── Notification types ───────────────────── */
+.notif-dot-system     { background: #6366f1; }
+.notif-dot-assessment { background: #f59e0b; }
+.notif-dot-recommend  { background: #10b981; }
+.notif-dot-badge      { background: #ec4899; }
+
+/* ── Login page ───────────────────────────── */
+.auth-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
